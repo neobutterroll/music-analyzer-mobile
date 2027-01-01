@@ -66,6 +66,8 @@ dialog button:disabled{opacity:.45}
 #yt #results button{background:#272535;line-height:1.5;overflow-wrap:anywhere}
 #yt small{display:block;margin-top:8px;font-size:12px;line-height:1.6}
 @media(orientation:landscape){#yt{padding-block:6px}#yt .line{margin:4px 0}#yt #results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#yt #results button{margin:0}}
+
+#yt .toggle106{display:flex;align-items:center;gap:7px;font-size:13px;min-height:36px}#auto106,#remember{width:18px;height:18px;flex:none}#videoBatch{max-width:100%;font-size:13px}#yt #picked label{display:flex;align-items:center;gap:6px}
 </style></head><body>
 <main id="app">
 <header><div class="line"><span data-i="logo"></span><strong>MusicAnalyzer</strong></div><button id="youtube">YouTube</button><button id="open"><span data-i="plus"></span>曲を開く</button></header>
@@ -78,7 +80,7 @@ dialog button:disabled{opacity:.45}
 <dialog id="library"><div class="line"><h2>曲を開く</h2><button class="close" data-i="close" aria-label="閉じる"></button></div>
 <div class="line"><label for="engine">コード解析</label><select id="engine"><option value="auto">自動・統合</option><option value="one">最速・統合</option><option value="guitar">ギター実演</option><option value="weighted">低頻度コード重視</option><option value="full">比較・5モデル</option><option value="cf">ChordFormer s0 原判定</option><option value="std">軽量・追加取得なし</option></select></div>
 <div id="advanced" hidden><p><span id="size"></span> Wi-Fi推奨。取得済みモデルを再利用します。</p><details><summary>手動でモデルを指定</summary><p>必要な番号を順に選択。自動取得できない場合は<a href="https://raw.githubusercontent.com/mwaseemrandhawa/ChordFormer/0d1071a130c3afbcc757d6d4b136d342d3746ea0/cache_data/chordformer_head16(1.0,1.0)_s0.best.sdict" target="_blank" rel="noopener">s0</a> <span id="other"></span> を保存してまとめて選択してください。</p><input type="file" id="weights" multiple></details></div><div class="line"><label for="saveStems">分離音を試聴・WAV出力用に保持</label><input type="checkbox" id="saveStems" checked></div><button id="pick" class="big"><span data-i="file"></span>音声・動画を選択</button><input type="file" id="file" hidden accept="audio/*,video/*,.mp3,.wav,.m4a,.flac,.aac">
-<p>音声・動画は120 MB、15分まで。解析はこの端末内で行います。音源は外部に送信しません。登録を選んだ音源のみブラウザに保存します。</p><div class="line"><button id="demo">練習用デモ</button><button id="restore">PC・スマホ JSON</button></div><input id="json" type="file" hidden accept=".json,application/json"><p id="err" role="alert"></p><div id="history"></div><p id="offline">オフライン利用を準備中…</p><small>MusicAnalyzer Mobile　V105.0</small></dialog>
+<p>音声・動画は120 MB、15分まで。解析はこの端末内で行います。音源は外部に送信しません。登録を選んだ音源のみブラウザに保存します。</p><div class="line"><button id="demo">練習用デモ</button><button id="restore">PC・スマホ JSON</button></div><input id="json" type="file" hidden accept=".json,application/json"><p id="err" role="alert"></p><div id="history"></div><p id="offline">オフライン利用を準備中…</p><small>MusicAnalyzer Mobile　V106.1</small></dialog>
 <dialog id="prefs"><div class="line"><h2>演奏設定</h2><button class="close" data-i="close" aria-label="閉じる"></button></div>
 <button class="big" id="attach">元の音源を再接続</button><input type="file" accept="audio/*,video/*" hidden id="linkFile"><div class="line"><label for="stem">音源</label><select id="stem"><option>原曲</option><option>低音</option><option>持続音</option><option>打撃音</option></select><button id="wav">WAV保存</button></div>
 <div class="line"><label for="original">音源</label><input id="original" type="range" min="0" max="100" value="75"></div><div class="line"><label for="guide">伴奏</label><input id="guide" type="range" min="0" max="100" value="62"></div>
@@ -96,18 +98,22 @@ dialog button:disabled{opacity:.45}
 <div class="line">拍子<select id="meter"><option>4</option><option>3</option><option>6</option><option>2</option><option>5</option><option>7</option></select>基準拍（秒）<input type="number" step=".01" id="firstBeat"></div>
 <div class="line"><button id="divide">現在位置で分割</button><button id="join">前と結合</button></div><div class="line"><button id="undo">元に戻す</button><button id="apply">変更を反映</button></div><p id="warn"></p></dialog>
 <dialog id="yt"><div class="line"><h2>YouTube</h2><button id="linked" hidden>この曲の動画</button><button class="close" data-i="close" aria-label="閉じる"></button></div>
-<form id="search"><div class="line"><input type="search" id="query" autocomplete="off" placeholder="曲名・YouTube の共有URL" enterkeyhint="search" aria-label="曲名または共有URL" required><button id="find" type="submit">検索</button></div></form>
+<form id="search"><div class="line"><input type="search" id="query" autocomplete="off" placeholder="曲名・YouTube URL・共有テキスト" enterkeyhint="search" aria-label="曲名または共有URL" required><button id="find" type="submit">検索</button></div></form>
 <div class="line"><select id="sourceMode" aria-label="解析モード"></select><a id="external" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/">YouTubeで探す ↗</a></div>
+<label class="toggle106"><input type="checkbox" id="auto106" checked>一致する音源があれば貼り付けで解析</label>
 <p id="ytmsg" role="status" aria-live="polite"></p>
 <div id="picked" hidden><b id="videoName"></b><div class="line"><button id="local">音源を選んで解析</button><button id="again" hidden>再解析</button><button id="forget" hidden>登録解除</button></div>
-<label><input type="checkbox" id="remember"> この端末に音源のコピーを登録</label>
+<label><input type="checkbox" id="remember"> 次回用に音源を保存（動画は音声のみ）</label>
 <input type="file" id="sourcePicker" accept="audio/*,video/*,.wav,.mp3,.m4a,.mp4,.mov" hidden>
 </div>
 <div id="results"></div>
 <div id="matches"></div>
+<details><summary>手元の動画をまとめて選択</summary>
+<p>自分の動画を「動画ID.mp4」または「曲名 [動画ID].mov」の形式で選択。ページを開いている間、URLに一致した動画だけを変換します。選び直すと一覧を置き換えます。</p>
+<input type="file" id="videoBatch" multiple accept="audio/*,video/*,.mov,.mp4,.webm,.m4v"><button id="clearBatch">選択解除</button><small id="batchState"></small></details>
 <details id="apikey"><summary>アプリ内のサムネイル検索</summary><p>YouTube Data API v3 のキーを入力するとGoogleに検索を送信します。キーはこの画面を閉じると消去されます。公開ファイルには記入しないでください。</p><input type="password" autocomplete="off" id="api" placeholder="API キー"></details>
 <details><summary>Pythonistaの登録音源を移す</summary><p>MusicAnalyzerData → VideoSources の .source を選択します。選択したコピーはこのブラウザに保存されます。</p><input type="file" id="legacy" multiple></details>
-<small>V105.0 ・ 動画からの音声抽出は行いません。解析は端末内で実行します。</small></dialog>
+<small>V106.1 ・ 手元の動画を音声に変換します。YouTubeからは取得しません。解析は端末内で実行します。</small></dialog>
 <div id="status" hidden><strong id="phase">音源を読み込み中</strong><progress id="bar" value="0" max="100"></progress><button id="cancel">中止</button></div><div id="toast" hidden></div>
 <script>const $=id=>document.getElementById(id),icons={logo:'M2 10v4m4-9v14M10 2v20m4-15v10m4-13v16m4-11v6',plus:'M12 4v16M4 12h16',mix:'M3 7h5m4 0h9M3 17h10m4 0h4M8 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m5 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0',sheet:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',piano:'M2 4h20v16H2zM7 4v16M12 4v16M17 4v16M6 4v8h2V4M16 4v8h2V4',prev:'M5 5v14M19 5v14L8 12Z',skip:'M19 5v14M5 5v14l11-7Z',play:'M6 4l14 8-14 8Z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',loop:'M3 11V9q0-4 4-4h13m-4-3 4 3-4 3M21 13v2q0 4-4 4H4m4-3-4 3 4 3',close:'M5 5l14 14M5 19L19 5',file:'M14 3v13a4 3 0 1 1-4-3h4M14 3l6 3v4l-6-3'};
 function icon(el,k){el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'}
@@ -385,13 +391,23 @@ $('file').onchange=async e=>{
  try{
   if(f.size>120*1024**2)return fail('120 MB以下の音源を選択してください。');
   const off=new OfflineAudioContext(1,1,22050);
-  let buf=await off.decodeAudioData(await f.arrayBuffer());if(id!==serial)return;
+  const isMovie=f.type.startsWith('video/')||/\.(mp4|mov|webm|m4v)$/i.test(f.name);
+  if(isMovie)$('phase').textContent='動画の音声を取り出しています…';
+  let buf;
+  try{let raw=await f.arrayBuffer();if(id!==serial)return;buf=await off.decodeAudioData(isMovie?localAudioTrack(raw):raw)}
+  catch{if(!isMovie)throw Error();if(id!==serial)return;
+   try{buf=await off.decodeAudioData(await f.arrayBuffer())}
+   catch{return fail('動画の音声を読み込めません。音声トラックの有無と形式を確認してください。')}}if(id!==serial)return;
   const length=buf.duration;if(length<1||length>900)return fail('1秒〜15分の音源を選択してください。');
+  const y=new Float32Array(buf.length);for(let c=0;c<buf.numberOfChannels;c++){let x=buf.getChannelData(c);for(let j=0;j<x.length;j++)y[j]+=x[j]/buf.numberOfChannels}buf=null;
+  if(isMovie){
+   $('phase').textContent='音声をWAVに変換中…';
+   f=new File([waveFile(y,true)],f.name.replace(/\.[^.]*$/,'')+'.wav',{type:'audio/wav'});
+  }
   if(e.registerId&&e.registerId===link){
    try{await register(link,f)}catch{warning='解析完了。端末の空き容量が不足しているか保存が無効です。'}
    if(id!==serial)return
   }
-  const y=new Float32Array(buf.length);for(let c=0;c<buf.numberOfChannels;c++){let x=buf.getChannelData(c);for(let j=0;j<x.length;j++)y[j]+=x[j]/buf.numberOfChannels}buf=null;
   activeWorker=new Worker(workerURL);activeWorker.onmessage=({data})=>{
    if(id!==serial)return;if(data.error)return fail(data.error);
    if(data.progress){$('phase').textContent=(data.msg||($('engine').value==='cf'?'ChordFormer':data.progress<51?'音高を分析':'コードを推定'))+'　'+data.progress+'%';$('bar').value=data.progress;return}
@@ -439,14 +455,53 @@ $('midi').onclick=()=>{
 };
 let videoId='',request,sequence=0,selected='',records=[],dbPromise,composing=false,opening=false;
 const validID=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id);
-function youtubeID(input){
- try{
-  let s=input.trim(),u=new URL(/^https?:\/\//i.test(s)?s:'https://'+s),h=u.hostname,p=u.pathname.split('/');
-  if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.port)return '';
-  let id=['youtu.be','www.youtu.be'].includes(h)?p[1]:['youtube.com','www.youtube.com','music.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(h)?(p[1]==='watch'?u.searchParams.get('v'):['embed','live','shorts'].includes(p[1])?p[2]:''):'';
-  return validID(id)?id:''
- }catch{return ''}
-}
+// Browser adaptation of video970.py: canonical URLs and search metadata only.
+const video970=(()=>{
+ const hosts=new Set(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','www.youtube-nocookie.com','youtube-nocookie.com']);
+ const canonical=id=>validID(id)?'https://www.youtube.com/watch?v='+id:'';
+ function parse(raw){
+  try{
+   const s=raw.trim(),u=new URL(/^https?:\/\//i.test(s)?s:'https://'+s);
+   if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.port)return '';
+   const p=u.pathname.replace(/\/+$/,'').split('/');
+   let id='';
+   if(['youtu.be','www.youtu.be'].includes(u.hostname)&&p.length===2)id=p[1];
+   else if(hosts.has(u.hostname)){
+    if(p[1]==='watch'&&p.length===2&&u.searchParams.getAll('v').length===1)id=u.searchParams.get('v');
+    if(['shorts','embed','live'].includes(p[1])&&p.length===3)id=p[2];
+   }
+   return validID(id)?id:''
+  }catch{return ''}
+ }
+ const links=s=>s.match(/https?:\/\/[^\s<>"「」]+/gi)||[];
+ function youtubeID(input){
+  const s=input.trim(),urls=links(s);
+  if(urls.length>1)return '';
+  if(urls.length===1){
+   const start=s.indexOf(urls[0]);
+   if(start&&/[a-zA-Z0-9_\/?=&.:-]/.test(s[start-1]))return '';
+   return parse(urls[0].replace(/[、。)）】,]+$/,''))
+  }
+  return parse(s)
+ }
+ function queryError(q){
+  if(links(q).length>1)return '共有URLは1件ずつ貼り付けてください。';
+  if(q.includes('://')||/^(?:[\w-]+\.)*(?:youtube\.com|youtu\.be)\//i.test(q))return '動画を特定できません。動画単体の共有URLを確認してください。';
+  return Array.from(q).length>160?'曲名は160文字以内で入力してください。':''
+ }
+ function candidates(items){
+  const seen=new Set(),out=[];
+  for(const row of Array.isArray(items)?items:[]){
+   const id=row?.id?.videoId,info=row?.snippet;
+   if(!validID(id)||!info||seen.has(id)||['live','upcoming'].includes(info.liveBroadcastContent))continue;
+   seen.add(id);out.push({id,url:canonical(id),title:String(info.title||id).slice(0,200),artist:String(info.channelTitle||'').slice(0,100)});
+   if(out.length===10)break
+  }
+  return out
+ }
+ return {canonical,youtubeID,queryError,candidates}
+})();
+const youtubeID=video970.youtubeID;
 function db(){
  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
   let open=indexedDB.open('ma105-'+new URL('./',location.href).pathname,1);
@@ -476,9 +531,11 @@ function resetSearch(){
 }
 function updateList(){
  let box=$('matches');box.replaceChildren();
- let q=$('query').value.trim().toLowerCase(),rows=records.filter(r=>r.title.toLowerCase().includes(q)||r.id.toLowerCase()===q);
+ let q=$('query').value.trim().toLowerCase();
+ const pool=[...sessionVideos].filter(([,f])=>f).map(([id,f])=>({id,title:f.name}));
+ const rows=pool.concat(records.filter(r=>!sessionVideos.has(r.id))).filter(r=>r.title.toLowerCase().includes(q)||r.id.toLowerCase()===q);
  if(!rows.length||selected)return;
- let label=document.createElement('small');label.textContent='登録音源　'+rows.length+'件';box.append(label);
+ let label=document.createElement('small');label.textContent='端末の候補　'+rows.length+'件';box.append(label);
  for(let r of rows.slice(0,30)){
   let el=document.createElement('button');el.textContent=r.title;el.onclick=()=>selectVideo(r.id,true);box.append(el)
  }
@@ -489,7 +546,8 @@ async function reloadList(){
 }
 function changeQuery(){
  resetSearch();let q=$('query').value.trim(),id=youtubeID(q);
- if(id){$('find').textContent='開く';selectVideo(id,false);return}
+ if(id){$('find').textContent='開く';selectVideo(id,$('auto106').checked);return}
+ const issue=video970.queryError(q);if(issue){message(issue);return}
  if(q)$('external').href='https://www.youtube.com/results?search_query='+encodeURIComponent(q);
  message(!q?'曲名で検索するか、共有URLを貼り付けてください。':$('api').value.trim()?'「検索」で候補を表示します。':'「検索」でYouTubeを開きます。動画の共有URLをコピーして戻ってください。');
  updateList()
@@ -521,13 +579,19 @@ async function selectVideo(id,auto,title=''){
  if(!validID(id))return;
  resetSearch();selected=id;let seq=sequence;
  $('query').value='https://youtu.be/'+id;$('find').textContent='開く';
- $('external').href='https://www.youtube.com/watch?v='+id;$('external').textContent='YouTubeで再生 ↗';
+ $('external').href=video970.canonical(id);$('external').textContent='YouTubeで再生 ↗';
  $('picked').hidden=false;$('videoName').textContent=title||id;$('remember').checked=false;
  $('again').hidden=$('forget').hidden=true;$('local').textContent='音源を選んで解析';
+ $('local').textContent='動画・音源を選んで解析';
+ if(auto&&sessionVideos.has(id)){
+  const file=sessionVideos.get(id);
+  if(file)return analyzeLocal(id,file,false);
+  message('同じIDの動画が複数あります。使用するファイルを選んでください。');return
+ }
  message('登録状況を確認中…');
  try{
   let meta=await dataOp(m=>m.get(id));if(seq!==sequence)return;
-  if(!meta){message('初回は手元の音声・動画を選択。登録すると次回から自動解析できます。');return}
+  if(!meta){message('初回は手元の動画を選択してください。音声へ変換して解析します。共有URLだけでは動画を取得できません。');return}
   $('videoName').textContent=meta.title;$('again').hidden=$('forget').hidden=false;$('local').textContent='別の音源';
   message('登録済み ・ '+(meta.size/1048576).toFixed(1)+' MB');
   if(auto){
@@ -565,27 +629,67 @@ $('legacy').onchange=async e=>{
 };
 $('search').onsubmit=async e=>{
  e.preventDefault();if(composing)return;
- let q=$('query').value.trim(),key=$('api').value.trim(),id=youtubeID(q);if(!q)return;
+ let q=$('query').value.trim().replace(/\s+/g,' '),key=$('api').value.trim(),id=youtubeID(q);if(!q)return;
  if(id)return selectVideo(id,true);
- if(/^https?:\/\//i.test(q)){message('対応する動画の共有URLを入力してください。');return}
- changeQuery();$('query').blur();
+ const issue=video970.queryError(q);if(issue){message(issue);return}
+ $('query').value=q; changeQuery();$('query').blur();
  if(!key){message('YouTubeで動画の共有URLをコピーして戻ってください。開かない場合は「YouTubeで探す」を押してください。');$('external').click();return}
  const seq=sequence,ctl=request=new AbortController();message('YouTubeを検索中…');
  const timer=setTimeout(()=>ctl.abort(),8000);
  try{
-  let r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=8&q='+encodeURIComponent(q),{headers:{'X-Goog-Api-Key':key},signal:ctl.signal,credentials:'omit'});
+  let r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=10&q='+encodeURIComponent(q),{headers:{'X-Goog-Api-Key':key},signal:ctl.signal,credentials:'omit'});
   if(!r.ok)throw Error(String(r.status));let data=await r.json();if(seq!==sequence)return;
-  for(let item of data.items||[]){
-   let id=item.id?.videoId;if(!validID(id))continue;
+  for(const {id,title,artist} of video970.candidates(data.items)){
    let btn=document.createElement('button'),img=new Image(),text=document.createElement('span');
    img.width=112;img.height=63;img.loading='lazy';img.decoding='async';img.alt='';img.src='https://i.ytimg.com/vi/'+id+'/mqdefault.jpg';img.onerror=()=>img.hidden=true;
-   text.textContent=item.snippet.title;btn.append(img,text);btn.onclick=()=>selectVideo(id,true,item.snippet.title);$('results').append(btn)
+   text.textContent=title+(artist?" ・ "+artist:"");btn.append(img,text);btn.onclick=()=>selectVideo(id,true,title);$('results').append(btn)
   }
   message($('results').childElementCount?'動画を選択すると、登録済み音源の解析を開始します。':'該当する動画がありません。')
  }catch(err){
   if(seq===sequence)message(ctl.signal.aborted?'8秒以内に応答がありません。再検索するか、YouTubeで探してください。':'検索できません。キーの設定・利用上限・通信を確認してください。')
  }finally{clearTimeout(timer);if(seq===sequence)request=null}
 };
+
+// Ignore non-audio tracks in a local ISO BMFF container without moving media offsets.
+function localAudioTrack(buffer){
+ const data=new DataView(buffer);
+ function boxes(start,end){
+  let out=[];
+  for(let i=start;i+8<=end;){
+   let size=data.getUint32(i),head=8;
+   if(size===1){if(i+16>end||data.getUint32(i+8)!==0)return [];size=data.getUint32(i+12);head=16}
+   else if(!size)size=end-i;
+   if(size<head||i+size>end||out.length>4096)return [];
+   out.push({type:data.getUint32(i+4),at:i+4,start:i+head,end:i+size});i+=size
+  }
+  return out
+ }
+ const child=(b,t)=>b&&boxes(b.start,b.end).find(x=>x.type===t);
+ const moov=child({start:0,end:buffer.byteLength},0x6d6f6f76);
+ if(!moov)return buffer;
+ const tracks=boxes(moov.start,moov.end).filter(b=>b.type===0x7472616b);
+ let sound=tracks.find(t=>{
+  let h=child(child(t,0x6d646961),0x68646c72);
+  return h&&h.start+12<=h.end&&data.getUint32(h.start+8)===0x736f756e
+ });
+ if(sound)for(const t of tracks)if(t!==sound)data.setUint32(t.at,0x66726565);
+ return buffer
+}
+const sessionVideos=new Map();
+$('videoBatch').onchange=e=>{
+ const files=Array.from(e.target.files);if(!files.length)return;
+ sessionVideos.clear();
+ let bad=0;
+ for(const f of files){
+  const m=f.name.match(/(?:^([\w-]{11})|\[([\w-]{11})\])\.(?:mov|mp4|m4v|webm|wav|mp3|m4a)$/i);
+  if(!m){bad++;continue}
+  let id=m[1]||m[2];sessionVideos.set(id,sessionVideos.has(id)?null:f)
+ }
+ $('batchState').textContent='利用可 '+[...sessionVideos.values()].filter(Boolean).length+' 件 ・ ID重複 '+[...sessionVideos.values()].filter(x=>!x).length+' 件 ・ 対象外 '+bad+' 件';
+ e.target.value='';
+ if(selected)selectVideo(selected,$('auto106').checked);else updateList()
+};
+$('clearBatch').onclick=()=>{sessionVideos.clear();$('batchState').textContent='選択を解除しました。';if(selected)selectVideo(selected,false);else updateList()};
 let sourceURL='',partURL='',tracks=[];
 function prepareTracks(s,url){
  if(sourceURL)URL.revokeObjectURL(sourceURL);if(partURL)URL.revokeObjectURL(partURL);sourceURL=url;partURL='';
@@ -593,11 +697,11 @@ function prepareTracks(s,url){
  $('style').querySelector('[value=raw]').disabled=!s.raw?.length;if($('style').value==='raw'&&!s.raw?.length)$('style').value='auto';
  $('stem').selectedIndex=0;$('stem').disabled=!tracks.length;$('wav').disabled=true;$('attach').hidden=!!url;
 }
-function waveFile(x){
+function waveFile(x,asBlob=false){
  let buf=new ArrayBuffer(44+2*x.length),v=new DataView(buf),put=(i,s)=>Array.from(s,(c,k)=>v.setUint8(i+k,c.charCodeAt(0)));
  put(0,'RIFF');v.setUint32(4,buf.byteLength-8,true);put(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,22050,true);v.setUint32(28,44100,true);v.setUint16(32,2,true);v.setUint16(34,16,true);put(36,'data');v.setUint32(40,x.length*2,true);
  for(let i=0;i<x.length;i++)v.setInt16(44+2*i,Math.round(clamp(x[i],-1,1)*32767),true);
- return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))
+ const blob=new Blob([buf],{type:'audio/wav'});return asBlob?blob:URL.createObjectURL(blob)
 }
 $('style').onchange=()=>{draw();$('midi').textContent=$('style').value==='raw'?'推定音符を MIDI 出力':'伴奏を MIDI 出力'};
 $('attach').onclick=()=>$('linkFile').click();

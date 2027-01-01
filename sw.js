@@ -1,4 +1,4 @@
-const base=self.registration.scope, prefix='music-analyzer-pages:'+base+':',name=prefix+'105.0-1';
+const base=self.registration.scope, prefix='music-analyzer-pages:'+base+':',name=prefix+'106.1-1';
 const core=['','index.html','analysis.js','icon.png','manifest.webmanifest'],optional=['heads.json','lite.onnx','graph.json','ort.wasm.min.js','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name);
